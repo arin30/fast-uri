@@ -293,3 +293,16 @@ test('Mailto serialization ignores a caller-supplied path', (t) => {
   )
   t.end()
 })
+
+test('HTTP and WebSocket default ports serialize consistently', (t) => {
+  for (const [scheme, port] of [['http', 80], ['https', 443], ['ws', 80], ['wss', 443]]) {
+    const base = { scheme, host: 'example.org', path: '/chat' }
+    const expected = fastURI.serialize({ ...base, port })
+    for (const value of [String(port), '00' + port]) {
+      t.equal(fastURI.serialize({ ...base, port: value }), expected, scheme + ' port ' + value)
+    }
+    t.equal(fastURI.serialize({ ...base, port: '8080' }), scheme + '://example.org:8080/chat')
+    t.throws(() => fastURI.serialize({ ...base, port: port + ' ' }), TypeError)
+  }
+  t.end()
+})
